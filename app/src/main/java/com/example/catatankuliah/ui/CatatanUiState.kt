@@ -1,9 +1,10 @@
 package com.example.catatankuliah.ui
 
 import com.example.catatankuliah.data.Catatan
+import com.example.catatankuliah.ui.theme.AppThemeVariant
 
 /**
- * State UI untuk Catatan Keuangan Harian, mencakup input nominal dan kategori baru.
+ * State UI untuk Catatan Keuangan Harian, mencakup pilihan [themeVariant].
  */
 data class CatatanUiState(
     val daftar: List<Catatan> = emptyList(),
@@ -12,5 +13,6 @@ data class CatatanUiState(
     val kategoriInput: String = "Makanan",
     val isiInput: String = "",
     val sedangMemuat: Boolean = true,
-    val pesan: String? = null
+    val pesan: String? = null,
+    val themeVariant: AppThemeVariant = AppThemeVariant.TEAL
 )

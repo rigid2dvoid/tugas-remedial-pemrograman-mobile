@@ -1,9 +1,13 @@
 package com.example.catatankuliah.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,13 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.catatankuliah.data.Catatan
+import com.example.catatankuliah.ui.theme.AppThemeVariant
 import com.example.catatankuliah.ui.theme.CatatanKuliahTheme
 import java.text.NumberFormat
 import java.util.Locale
 
-/**
- * Format angka ke mata uang Rupiah.
- */
 private fun formatRupiah(value: String): String {
     val doubleVal = value.toDoubleOrNull() ?: 0.0
     val localeId = Locale.Builder().setLanguage("id").setRegion("ID").build()
@@ -30,13 +32,13 @@ private fun formatRupiah(value: String): String {
     return formatter.format(doubleVal).replace(",00", "")
 }
 
-/**
- * CatatanScreen adalah layar utama untuk topik Catatan Keuangan Harian (dengan 2 kolom tambahan: Nominal & Kategori).
- */
 @Composable
 fun CatatanScreen(viewModel: CatatanViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    CatatanContent(state = state, onEvent = viewModel::onEvent)
+
+    CatatanKuliahTheme(themeVariant = state.themeVariant) {
+        CatatanContent(state = state, onEvent = viewModel::onEvent)
+    }
 }
 
 @Composable
@@ -51,12 +53,36 @@ fun CatatanContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Judul utama layar
-        Text("Catatan Keuangan Harian", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        // Header Row dengan Judul dan Tombol Ganti Tema Warna di Pojok Kanan Atas (tanpa teks tema lebay)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Catatan Keuangan",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(
+                onClick = { onEvent(CatatanEvent.GantiTema) },
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Palette,
+                    contentDescription = "Ganti Tema Warna",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
 
-        // Deskripsi penjelas aplikasi
+        // Deskripsi penjelas
         Text(
-            "Kelola transaksi keuangan Anda dengan penyimpanan lokal persisten.",
+            "Pencatatan keuangan harian dengan penyimpanan lokal persisten.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -70,7 +96,7 @@ fun CatatanContent(
             singleLine = true
         )
 
-        // Input text untuk Nominal (Kolom Tambahan 1)
+        // Input text untuk Nominal
         OutlinedTextField(
             value = state.nominalInput,
             onValueChange = { onEvent(CatatanEvent.NominalBerubah(it)) },
@@ -80,7 +106,7 @@ fun CatatanContent(
             singleLine = true
         )
 
-        // Input text untuk Kategori (Kolom Tambahan 2)
+        // Input text untuk Kategori
         OutlinedTextField(
             value = state.kategoriInput,
             onValueChange = { onEvent(CatatanEvent.KategoriBerubah(it)) },
@@ -106,7 +132,7 @@ fun CatatanContent(
             Text("Simpan Transaksi")
         }
 
-        // Menampilkan pesan status atau error jika ada
+        // Pesan status/error
         state.pesan?.let { pesan ->
             val gagal = pesan.contains("kosong", ignoreCase = true) || pesan.contains("valid", ignoreCase = true)
             Text(
@@ -123,7 +149,7 @@ fun CatatanContent(
         Spacer(modifier = Modifier.height(8.dp))
         Text("Daftar Transaksi", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
-        // Komponen daftar transaksi
+        // Daftar transaksi
         DaftarCatatan(state = state, onEvent = onEvent)
     }
 }
@@ -135,7 +161,7 @@ private fun DaftarCatatan(
 ) {
     when {
         state.sedangMemuat -> CircularProgressIndicator()
-        state.daftar.isEmpty() -> Text("Belum ada catatan keuangan.")
+        state.daftar.isEmpty() -> Text("Belum ada catatan keuangan.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         else -> state.daftar.forEach { item ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -189,7 +215,7 @@ private fun DaftarCatatan(
 @Preview(showBackground = true)
 @Composable
 private fun CatatanScreenPreview() {
-    CatatanKuliahTheme {
+    CatatanKuliahTheme(themeVariant = AppThemeVariant.TEAL) {
         CatatanContent(
             state = CatatanUiState(
                 sedangMemuat = false,

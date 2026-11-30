@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.catatankuliah.data.CatatanRepository
+import com.example.catatankuliah.ui.theme.AppThemeVariant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +40,18 @@ class CatatanViewModel(application: Application) : AndroidViewModel(application)
                 _uiState.update { it.copy(isiInput = event.nilai, pesan = null) }
             CatatanEvent.Simpan -> simpan()
             is CatatanEvent.Hapus -> hapus(event.id)
+            CatatanEvent.GantiTema -> gantiTema()
+        }
+    }
+
+    private fun gantiTema() {
+        _uiState.update { state ->
+            val entries = AppThemeVariant.entries
+            val nextIndex = (entries.indexOf(state.themeVariant) + 1) % entries.size
+            state.copy(
+                themeVariant = entries[nextIndex],
+                pesan = "Tema diubah ke: ${entries[nextIndex].displayName}"
+            )
         }
     }
 
